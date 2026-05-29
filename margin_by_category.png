@@ -1,0 +1,61 @@
+from pathlib import Path
+import pandas as pd
+import matplotlib.pyplot as plt
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "business_performance.csv"
+OUT = ROOT / "outputs"
+OUT.mkdir(exist_ok=True)
+
+def main():
+    df = pd.read_csv(DATA)
+    df["month"] = pd.to_datetime(df["month"])
+    df["margin_rate"] = df["gross_profit"] / df["revenue"]
+    df["return_rate"] = df["returns"] / df["orders"]
+
+    kpi = pd.DataFrame({
+        "metric": ["Total revenue", "Total gross profit", "Average margin", "Average return rate", "Total orders"],
+        "value": [df.revenue.sum(), df.gross_profit.sum(), df.margin_rate.mean(), df.return_rate.mean(), df.orders.sum()]
+    })
+    kpi.to_csv(OUT / "kpi_summary.csv", index=False)
+
+    monthly = df.groupby("month", as_index=False)["revenue"].sum()
+    plt.figure(figsize=(10,5))
+    plt.plot(monthly["month"], monthly["revenue"], marker="o")
+    plt.title("Monthly Revenue Trend")
+    plt.ylabel("Revenue")
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.savefig(OUT / "revenue_trend.png", dpi=160)
+    plt.close()
+
+    category = df.groupby("category", as_index=False).agg(revenue=("revenue","sum"), gross_profit=("gross_profit","sum"))
+    category["margin_rate"] = category["gross_profit"] / category["revenue"]
+    category = category.sort_values("margin_rate")
+    plt.figure(figsize=(9,5))
+    plt.barh(category["category"], category["margin_rate"])
+    plt.title("Margin Rate by Category")
+    plt.xlabel("Margin Rate")
+    plt.tight_layout()
+    plt.savefig(OUT / "margin_by_category.png", dpi=160)
+    plt.close()
+
+    region = df.groupby("region", as_index=False).agg(revenue=("revenue","sum"), orders=("orders","sum"), returns=("returns","sum"))
+    region["return_rate"] = region["returns"] / region["orders"]
+    region.to_csv(OUT / "region_summary.csv", index=False)
+
+    html = f"""
+    <html><head><title>Business KPI Dashboard Preview</title></head>
+    <body style='font-family:Arial;max-width:1000px;margin:40px auto;'>
+    <h1>Business KPI Dashboard Preview</h1>
+    <p>Synthetic data used for public portfolio demonstration.</p>
+    <h2>KPI Summary</h2>{kpi.to_html(index=False)}
+    <h2>Region Summary</h2>{region.to_html(index=False)}
+    <img src='revenue_trend.png' style='max-width:100%;'>
+    <img src='margin_by_category.png' style='max-width:100%;'>
+    </body></html>
+    """
+    (OUT / "dashboard_preview.html").write_text(html, encoding="utf-8")
+
+if __name__ == "__main__":
+    main()

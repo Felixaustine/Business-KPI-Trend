@@ -1,0 +1,47 @@
+# Business KPI Trend Dashboard
+
+This project turns business performance data into a dashboard ready analysis for revenue, margin, orders, return rate, category performance, and regional performance.
+
+The dataset is synthetic and safe for public portfolio use.
+
+## Problem
+
+Business teams need to see how performance changes over time. A good dashboard should show the numbers clearly and help leaders decide what to improve next.
+
+This project answers:
+
+- Which categories produce the strongest revenue?
+- Which categories have healthier margins?
+- Which regions have higher return rates?
+- What is the monthly revenue direction?
+
+## Tools
+
+- Python
+- Pandas
+- Matplotlib
+- SQL
+- Dashboard ready reporting tables
+
+## How to run
+
+```bash
+pip install -r requirements.txt
+python src/analyze_kpis.py
+```
+
+## Outputs
+
+- `outputs/kpi_summary.csv`
+- `outputs/region_summary.csv`
+- `outputs/revenue_trend.png`
+- `outputs/margin_by_category.png`
+- `outputs/dashboard_preview.html`
+
+## What this project demonstrates
+
+- KPI thinking
+- Business performance analysis
+- SQL reporting logic
+- Dashboard preparation
+- Executive style insight generation
